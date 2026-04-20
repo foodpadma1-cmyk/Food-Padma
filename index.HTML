@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOOD PADMA - Ishurdi Special</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;600;700&display=swap');
+        :root { --p-orange: #FF8C00; --p-green: #2E7D32; }
+        body { font-family: 'Hind Siliguri', sans-serif; background-color: #f3f4f6; max-width: 500px; margin: 0 auto; min-height: 100vh; }
+        .screen { display: none; padding-bottom: 90px; }
+        .screen.active { display: block; }
+        .nav-active { color: var(--p-orange) !important; border-top: 3px solid var(--p-orange); }
+        input, select { border: 1px solid #ddd; padding: 12px; border-radius: 10px; width: 100%; outline: none; transition: 0.3s; }
+        input:focus, select:focus { border-color: var(--p-green); ring: 2px solid var(--p-green); }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="bg-green-700 text-white p-4 sticky top-0 z-50 flex justify-between items-center shadow-md">
+        <div>
+            <h1 class="text-xl font-bold tracking-tight">FOOD PADMA</h1>
+            <p class="text-[10px] opacity-90"><i class="fas fa-coins text-yellow-400"></i> পয়েন্ট: <span id="top-points">0</span> | ব্যালেন্স: ৳<span id="top-balance">0</span></p>
+        </div>
+        <div class="text-right">
+            <p id="header-user" class="text-[10px] font-bold"></p>
+            <button onclick="showScreen('admin')" class="text-[9px] bg-white/20 px-2 py-0.5 rounded">ADMIN</button>
+        </div>
+    </header>
+
+    <!-- 1. Detailed Registration Screen -->
+    <div id="screen-auth" class="screen active p-6 bg-white min-h-screen">
+        <div class="text-center mb-6">
+            <div class="w-16 h-16 bg-orange-500 rounded-full mx-auto flex items-center justify-center mb-2">
+                <i class="fas fa-map-marker-alt text-white text-2xl"></i>
+            </div>
+            <h2 class="text-xl font-bold">অ্যাকাউন্ট তৈরি করুন</h2>
+            <p class="text-gray-500 text-xs">সঠিক ঠিকানা দিলে দ্রুত ডেলিভারি পাবেন</p>
+        </div>
+
+        <div class="space-y-4">
+            <input type="text" id="reg-name" placeholder="আপনার পুরো নাম">
+            <input type="number" id="reg-phone" placeholder="মোবাইল নম্বর (১১ ডিজিট)">
+            
+            <div class="space-y-1">
+                <label class="text-[10px] font-bold text-gray-600 ml-1">ইউনিয়ন / পৌরসভা নির্বাচন করুন</label>
+                <select id="reg-union">
+                    <option value="">নির্বাচন করুন</option>
+                    <option value="ঈশ্বরদী পৌরসভা">ঈশ্বরদী পৌরসভা</option>
+                    <option value="পাকশী">পাকশী ইউনিয়ন</option>
+                    <option value="সাহাপুর">সাহাপুর ইউনিয়ন</option>
+                    <option value="সলিমপুর">সলিমপুর ইউনিয়ন</option>
+                    <option value="দাশুড়িয়া">দাশুড়িয়া ইউনিয়ন</option>
+                    <option value="মুলাডুলি">মুলাডুলি ইউনিয়ন</option>
+                    <option value="সারা">সারা ইউনিয়ন</option>
+                    <option value="লক্ষ্মীকুণ্ডা">লক্ষ্মীকুণ্ডা ইউনিয়ন</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-gray-600 ml-1">ওয়ার্ড নম্বর</label>
+                    <select id="reg-ward">
+                        <script>for(let i=1; i<=9; i++) document.write(<option value="${i}">${i} নং ওয়ার্ড</option>);</script>
+                    </select>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-gray-600 ml-1">পাড়া / মহল্লা / গ্রাম</label>
+                    <input type="text" id="reg-village" placeholder="নাম লিখুন">
+                </div>
+            </div>
+
+            <input type="text" id="reg-refer" placeholder="রেফার কোড (যদি থাকে)" class="bg-orange-50">
+            
+            <button onclick="register()" class="w-full bg-green-700 text-white font-bold py-4 rounded-xl shadow-lg hover:bg-green-800 transition">অ্যাপে প্রবেশ করুন</button>
+        </div>
+    </div>
+
+    <!-- 2. Home Screen -->
+    <div id="screen-home" class="screen p-4">
+        <div class="mb-4 bg-orange-500 p-3 rounded-lg text-white flex justify-between items-center">
+            <p class="text-sm font-bold">ঈশ্বরদী স্পেশাল মেনু</p>
+            <i class="fas fa-hamburger"></i>
+        </div>
+        <div class="grid grid-cols-2 gap-4" id="menu-container"></div>
+    </div>
+
+    <!-- 3. Cart Screen -->
+    <div id="screen-cart" class="screen p-4">
+        <h2 class="font-bold text-lg mb-4 border-b pb-2"><i class="fas fa-shopping-cart text-orange-500"></i> আপনার কার্ট</h2>
+        <div id="cart-items" class="space-y-3 mb-6"></div>
+        
+        <div class="bg-white p-4 rounded-xl border-2 border-dashed space-y-2 mb-4">
+            <div class="flex justify-between text-sm"><span>আইটেম টোটাল:</span><span id="sub-total">৳0</span></div>
+            <div class="flex justify-between text-sm"><span>ডেলিভারি চার্জ (ঈশ্বরদী):</span><span>৳30</span></div>
+            <div class="flex justify-between text-blue-600 font-bold hidden" id="points-row">
+                <span>পয়েন্ট ডিসকাউন্ট:</span><span id="points-discount">-৳0</span>
+            </div>
+            <hr>
+            <div class="flex justify-between font-bold text-xl text-green-800"><span>মোট বিল:</span><span id="grand-total">৳0</span></div>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-xs font-bold mb-1">পেমেন্ট মেথড:</label>
+            <select id="payment-method" class="text-sm" onchange="togglePointMsg()">
+                <option value="Cash">ক্যাশ অন ডেলিভারি</option>
+                <option value="bKash">বিকাশ (১০ পয়েন্ট পাবেন)</option>
+                <option value="Nagad">নগদ (১০ পয়েন্ট পাবেন)</option>
+                <option value="Rocket">রকেট (১০ পয়েন্ট পাবেন)</option>
+            </select>
+            <p id="point-msg" class="text-[10px] text-orange-600 mt-1 hidden font-bold">* এই পেমেন্টে আপনি ১০টি লয়্যালটি পয়েন্ট পাবেন!</p>
+        </div>
+
+        <button id="redeem-btn" onclick="redeemPoints()" class="w-full mb-3 bg-blue-600 text-white py-3 rounded-xl font-bold hidden">১০০ পয়েন্ট ভাঙান (৳১০০ ছাড়)</button>
+        <button onclick="placeOrder()" class="w-full bg-orange-600 text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition">অর্ডার কনফার্ম করুন</button>
+    </div>
+
+    <!-- 4. History Screen -->
+    <div id="screen-orders" class="screen p-4">
+        <h2 class="font-bold text-lg mb-4">অর্ডার হিস্টোরি (Lifetime)</h2>
+        <div id="history-list" class="space-y-4"></div>
+    </div>
+
+    <!-- 5. Profile & Referral -->
+    <div id="screen-profile" class="screen p-4">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border text-center space-y-4">
+            <h2 id="p-name" class="text-xl font-bold text-green-800"></h2>
+            <p id="p-full-addr" class="text-[11px] text-gray-500 bg-gray-50 p-2 rounded italic"></p>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-orange-50 p-3 rounded-xl border border-orange-100">
+                    <p class="text-[10px] uppercase text-orange-400 font-bold">পয়েন্ট</p>
+                    <p class="font-bold text-xl" id="p-points">0</p>
+                </div>
+                <div class="bg-green-50 p-3 rounded-xl border border-green-100">
+                    <p class="text-[10px] uppercase text-green-400 font-bold">ব্যালেন্স</p>
+                    <p class="font-bold text-xl text-green-700">৳<span id="p-balance">0</span></p>
+                </div>
+            </div>
+
+            <div class="bg-gray-800 text-white p-4 rounded-xl">
+                <p class="text-[10px] text-gray-400 uppercase">আপনার রেফার কোড</p>
+                <p class="text-2xl font-mono font-bold tracking-[5px] my-1" id="p-refer-code"></p>
+                <p class="text-[9px] text-orange-300">* রেফার করা বন্ধু ৩০০+ টাকার অর্ডার করলে দুজনেই পাবেন ৫০ টাকা!</p>
+            </div>
+            
+            <button onclick="localStorage.clear(); location.reload();" class="text-red-500 text-sm font-bold pt-4">লগ আউট</button>
+        </div>
+    </div>
+
+    <!-- Footer Nav -->
+    <nav id="bottom-nav" class="hidden fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around items-center h-16 max-w-[500px] mx-auto z-50">
+        <button onclick="showScreen('home')" class="nav-btn flex flex-col items-center text-gray-400" id="nav-home"><i class="fas fa-utensils"></i><span class="text-[10px]">মেনু</span></button>
+        <button onclick="showScreen('cart')" class="nav-btn flex flex-col items-center text-gray-400" id="nav-cart"><i class="fas fa-shopping-basket"></i><span class="text-[10px]">কার্ট</span></button>
+        <button onclick="showScreen('orders')" class="nav-btn flex flex-col items-center text-gray-400" id="nav-orders"><i class="fas fa-history"></i><span class="text-[10px]">হিস্টোরি</span></button>
+        <button onclick="showScreen('profile')" class="nav-btn flex flex-col items-center text-gray-400" id="nav-profile"><i class="fas fa-gift"></i><span class="text-[10px]">রেফার</span></button>
+    </nav>
+
+    <script>
+        const menu = [
+            {id: 1, name: 'চিকেন বার্গার (স্মল)', price: 60, img: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=200'},
+            {id: 2, name: 'চিকেন বার্গার (বিগ)', price: 110, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200'},
+            {id: 3, name: 'চিকেন নাচোস', price: 130, img: 'https://images.unsplash.com/photo-1513456852971-30c0b81c9d23?w=200'},
+            {id: 4, name: 'মিট বক্স', price: 150, img: 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=200'},
+            {id: 5, name: 'ফ্রেঞ্চ ফ্রাই', price: 80, img: 'https://images.unsplash.com/photo-1518013045958-e11717d1f10e?w=200'}
+        ];
+
+        let cart = [];
+        let user = JSON.parse(localStorage.getItem('fp_user')) || null;
+        let orders = JSON.parse(localStorage.getItem('fp_orders')) || [];
+        let redeemDiscount = 0;
+
+        window.onload = () => {
+            if(user) {
+                updateUI();
+                showScreen('home');
+            }
+        };
+
+        function register() {
+            const name = document.getElementById('reg-name').value;
+            const phone = document.getElementById('reg-phone').value;
+            const union = document.getElementById('reg-union').value;
+            const ward = document.getElementById('reg-ward').value;
+            const village = document.getElementById('reg-village').value;
+            const refer = document.getElementById('reg-refer').value;
+            
+            if(name && phone && union && village) {
+                user = {
+                    name, phone, union, ward, village,
+                    referCode: phone.slice(-6).toUpperCase(), 
+                    referredBy: refer,
+                    balance: 0, 
+                    points: 0,
+                    isFirstOrderComplete: false,
+                    fullAddress: ${village}, ${ward}নং ওয়ার্ড, ${union}, ঈশ্বরদী।
+                };
+                localStorage.setItem('fp_user', JSON.stringify(user));
+                updateUI();
+                showScreen('home');
+            } else {
+                alert("সবগুলো তথ্য সঠিকভাবে পূরণ করুন!");
+            }
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-'+id).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('nav-active'));
+            if(id !== 'admin') {
+                const navBtn = document.getElementById('nav-'+id);
+                if(navBtn) navBtn.classList.add('nav-active');
+            }
+            if(id === 'home') renderMenu();
+            if(id === 'cart') renderCart();
+            if(id === 'orders') renderHistory();
+            if(id === 'profile') renderProfile();
+        }
+
+        function renderMenu() {
+            document.getElementById('menu-container').innerHTML = menu.map(item => `
+                <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <img src="${item.img}" class="w-full h-24 object-cover rounded-xl">
+                    <h3 class="font-bold text-xs mt-2 h-8">${item.name}</h3>
+                    <div class="flex justify-between items-center mt-2">
+                        <span class="text-green-700 font-bold text-sm">৳${item.price}</span>
+                        <button onclick="addToCart(${item.id})" class="bg-green-700 text-white p-2 rounded-lg text-[10px]"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            const item = menu.find(i => i.id === id);
+            cart.push(item);
+            alert(item.name + " কার্টে যোগ হয়েছে!");
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cart-items');
+            if(cart.length === 0) {
+                list.innerHTML = <div class="text-center py-10"><i class="fas fa-shopping-bag text-4xl text-gray-200"></i><p class="text-gray-400 mt-2">আপনার কার্ট খালি</p></div>;
+                document.getElementById('sub-total').innerText = '৳0';
+                document.getElementById('grand-total').innerText = '৳0';
+                return;
+            }
+            list.innerHTML = cart.map((item, idx) => `
+                <div class="flex justify-between items-center bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
+                    <div>
+                        <p class="text-xs font-bold">${item.name}</p>
+                        <p class="text-[10px] text-green-600">৳${item.price}</p>
+                    </div>
+                    <button onclick="cart.splice(${idx},1); renderCart();" class="text-red-300 text-xs"><i class="fas fa-times-circle"></i></button>
+                </div>
+            `).join('');
+
+            let subTotal = cart.reduce((t, i) => t + i.price, 0);
+            document.getElementById('sub-total').innerText = '৳' + subTotal;
+            document.getElementById('points-discount').innerText = '-৳' + redeemDiscount;
+            document.getElementById('points-row').classList.toggle('hidden', redeemDiscount === 0);
+            document.getElementById('grand-total').innerText = '৳' + (subTotal + 30 - redeemDiscount);
+            document.getElementById('redeem-btn').classList.toggle('hidden', user.points < 100 || redeemDiscount > 0);
+        }
+
+        function togglePointMsg() {
+            const method = document.getElementById('payment-method').value;
+            document.getElementById('point-msg').classList.toggle('hidden', method === 'Cash');
+        }
+
+        function redeemPoints() {
+            user.points -= 100;
+            redeemDiscount = 100;
+            renderCart();
+            alert("১০০ পয়েন্ট সফলভাবে রিডিম হয়েছে! ১০০ টাকা ছাড় পেয়েছেন।");
+        }
+
+        function placeOrder() {
+            if(cart.length === 0) return alert("কার্টে কোনো খাবার নেই!");
+            
+            let subTotal = cart.reduce((t, i) => t + i.price, 0);
+            const method = document.getElementById
